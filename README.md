@@ -3,9 +3,13 @@
 
 Object detection is an important application of deep learning and computer vision, widely used in autonomous driving, intelligent transportation, robotics, and surveillance systems.
 
-This project investigates the performance of YOLO11 on the VisDrone2019-DET dataset, which contains aerial images with small objects, dense scenes, and complex backgrounds.
+This project investigates the performance of YOLO11n on the VisDrone2019-DET dataset, which contains aerial images with small objects, dense scenes, and complex backgrounds.
 
-The project focuses on training a baseline model, analyzing training behavior, conducting controlled experiments, and evaluating whether changes in image resolution improve object detection performance.
+The project focuses on training a baseline model, analyzing training and validation loss, conducting controlled experiments, and performing iterative model improvement.
+
+Two experiments were conducted to investigate the effects of input image resolution and learning rate scheduling on object detection performance. The first experiment increased the input image resolution from 640 × 640 to 960 × 960, while the second experiment replaced linear learning rate decay with cosine learning rate decay.
+
+The models were evaluated using Precision, Recall, mAP50, and mAP50-95. The objective of this project is to understand how input resolution and training optimization strategies affect detection performance and to improve YOLO11n through structured experimentation and quantitative analysis.
 
 <h2 align="center"><strong>2. Model and data </strong></h2>
 This project uses YOLO11n, a lightweight object detection model developed by Ultralytics. It provides efficient object detection with relatively low computational requirements.
@@ -136,18 +140,33 @@ The comparison illustrates how different learning rate schedules control the mag
 
 ### 7.5 Quantitative Comparison
 
-The detection performance of both models was evaluated using Precision, Recall, and mAP50-95 at Epoch 50.
+The following table compares the detection performance of the linear and cosine learning rate schedules after 50 training epochs.
 
-| Metric | Linear LR | Cosine LR |
-|---|---:|---:|
-| Precision | 0.5187 | TBD |
-| Recall | 0.4025 | TBD |
-| mAP50-95 | 0.2406 | TBD |
+| Metric | Linear LR | Cosine LR | Difference |
+|---|---:|---:|---:|
+| Precision | 0.5187 | 0.5244 | +0.0056 |
+| Recall | 0.4025 | 0.4049 | +0.0024 |
+| mAP50 | 0.4121 | 0.4177 | +0.0056 |
+| mAP50-95 | 0.2406 | 0.2459 | +0.0053 |
+
+The model trained with cosine learning rate scheduling achieved higher values across all four evaluation metrics. In particular, mAP50-95 increased from 0.2406 to 0.2459, representing a relative improvement of approximately 2.20%.
 
 ### 7.6 Performance Discussion
 
-The effectiveness of cosine learning rate scheduling is evaluated by comparing the training loss, validation loss, and object detection metrics of both models.
+The experimental results indicate that cosine learning rate scheduling provided a modest improvement in YOLO11n detection performance on the VisDrone2019-DET dataset.
+
+The increase in Precision suggests that a greater proportion of predicted detections were correct, while the increase in Recall indicates that more ground-truth objects were successfully detected.
+
+A possible explanation is that cosine learning rate scheduling maintains relatively large parameter updates during the early training stage and gradually reduces the learning rate during the later stages. This may allow the model to explore the parameter space more effectively and refine its learned features toward the end of training.
+
+Although the improvements were relatively small, all four evaluation metrics increased. This suggests that learning rate scheduling can contribute to improved detection performance without increasing model complexity or the number of training epochs.
 
 ### 7.7 Conclusion
 
-To be completed based on the quantitative experimental results.
+This improvement cycle investigated the effect of replacing linear learning rate decay with cosine learning rate decay.
+
+The experimental model achieved improvements in Precision, Recall, mAP50, and mAP50-95. The relative improvement in mAP50-95 was approximately 2.20%.
+
+Under the tested conditions, cosine learning rate scheduling demonstrated a modest improvement in YOLO11n detection performance. However, further experiments with multiple random seeds would be necessary to establish the reliability of this improvement.
+
+This experiment highlights the importance of learning rate scheduling in deep learning optimization and demonstrates that modifying the training strategy can improve model performance without changing the network architecture.
