@@ -93,98 +93,61 @@ Compared with the baseline, Precision increased by approximately 0.0768, Recall 
 
 <h2 align="center">7. Iterative Model Improvement</h2>
 
-7.1 Baseline Model
+### 7.1 Baseline Model
 
-The baseline YOLO11n model was trained on the VisDrone2019-DET dataset using an input image resolution of 640 × 640.
+The YOLO11n model trained at an input resolution of 960 × 960 in Part III was selected as the reference model for this improvement cycle. After 50 epochs, the model achieved a Precision of 0.5187, Recall of 0.4025, and mAP50-95 of 0.2406.
 
-After 50 training epochs, the baseline model achieved a Precision of 0.4420, Recall of 0.3222, and mAP50-95 of 0.1733.
+### 7.2 Experimental Settings
 
-These results indicated that the baseline model had room for improvement in detecting objects in aerial images.
+An independent experiment was conducted to investigate the effect of learning rate scheduling on object detection performance.
 
-7.2 Experimental Settings
+| Parameter | Reference Model | Experimental Model |
+|---|---|---|
+| Model | YOLO11n | YOLO11n |
+| Image Resolution | 960 × 960 | 960 × 960 |
+| Epochs | 50 | 50 |
+| Batch Size | 8 | 8 |
+| Random Seed | 42 | 42 |
+| Optimizer Setting | Auto | Auto |
+| Learning Rate Schedule | Linear | Cosine |
+| cos_lr | False | True |
 
-An improvement experiment was conducted to investigate whether increasing input image resolution could improve detection performance.
+### 7.3 Controlled Modification
 
-The baseline and improved models used the same YOLO11n architecture, pretrained weights, dataset, 50 training epochs, batch size of 8, and random seed of 42.
+The learning rate schedule was changed from linear decay to cosine decay by setting `cos_lr=True` in the Ultralytics training configuration.
 
-Input image resolution was selected as the primary variable for modification.
+Compared with linear decay, cosine learning rate scheduling maintains a relatively higher learning rate during the early training stage, decreases more rapidly during the middle stage, and gradually approaches its minimum value during the final stage.
 
-7.3 Controlled Modification
+This approach may improve optimization stability and allow the model to refine its parameters during the later stages of training.
 
-The input image resolution was increased from 640 × 640 to 960 × 960.
+### 7.4 Learning Rate Comparison
 
-This modification was motivated by CNN feature extraction principles. The VisDrone dataset contains many small and densely distributed objects, which may lose important spatial information when images are resized to lower resolutions.
+The actual learning rate values were extracted from the training logs of both models to compare the learning rate schedules throughout the 50 training epochs.
 
-Using higher-resolution images may preserve more details of small objects and help the CNN extract more useful features for object detection.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jianqiaopeng8-afk/CMPE401-Project1-YOLO11/result-pictures/learning_rate_comparison.png" width="850">
+</p>
 
-All other listed experimental settings were kept consistent to isolate the effect of input resolution.
+<p align="center">
+  Figure 3. Linear vs Cosine Learning Rate Schedule
+</p>
 
-7.4 Quantitative Comparison
+The comparison illustrates how different learning rate schedules control the magnitude of parameter updates during training. While linear decay reduces the learning rate at a constant rate after warmup, cosine decay provides a nonlinear transition between the initial and final learning rates.
 
-The following table compares the detection performance of the baseline and improved models after 50 training epochs.
+### 7.5 Quantitative Comparison
 
-| Metric | Baseline (640 × 640) | Improved (960 × 960) |
+The detection performance of both models was evaluated using Precision, Recall, and mAP50-95 at Epoch 50.
+
+| Metric | Linear LR | Cosine LR |
 |---|---:|---:|
-| Precision | 0.4420 | 0.5187 |
-| Recall | 0.3222 | 0.4025 |
-| mAP50-95 | 0.1733 | 0.2406 |
+| Precision | 0.5187 | TBD |
+| Recall | 0.4025 | TBD |
+| mAP50-95 | 0.2406 | TBD |
 
-The improved model achieved higher values across all three evaluation metrics.
+### 7.6 Performance Discussion
 
-Precision increased by approximately 0.0767, Recall increased by 0.0803, and mAP50-95 increased by 0.0673.
+The effectiveness of cosine learning rate scheduling is evaluated by comparing the training loss, validation loss, and object detection metrics of both models.
 
-The relative improvement in mAP50-95 was approximately 38.8%.
+### 7.7 Conclusion
 
-7.5 Performance Discussion
-
-The experimental results indicate that increasing the input image resolution improved the detection performance of YOLO11n under the tested conditions.
-
-The higher Precision suggests that a greater proportion of predicted detections were correct, while the higher Recall indicates that more ground-truth objects were successfully detected.
-
-The increase in mAP50-95 demonstrates improved overall detection performance across multiple IoU thresholds.
-
-A possible explanation is that higher-resolution images preserved additional spatial details, allowing the model to extract more informative features from small objects.
-
-However, increasing image resolution may also increase GPU memory usage and computational cost.
-
-Therefore, the improvement in detection performance should be considered alongside the additional computational requirements.
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/jianqiaopeng8-afk/CMPE401-Project1-YOLO11/result-pictures/loss_comparison.png" width="850">
-</p>
-
-<p align="center">
-  Figure 2. YOLO11n Loss Comparison: 640 vs 960
-</p>
-
-
-7.6 Conclusion
-
-This improvement cycle followed the process of baseline evaluation, experimental setup, controlled modification, performance evaluation, analysis, and conclusion.
-
-Increasing the input resolution from 640 × 640 to 960 × 960 improved Precision, Recall, and mAP50-95 on the VisDrone2019-DET dataset.
-
-The mAP50-95 increased by approximately 38.8% relative to the baseline, demonstrating that higher input resolution was an effective modification under the tested conditions.
-
-This experiment highlights the importance of preserving spatial information during CNN feature extraction, particularly when detecting small objects in aerial images.
-
-
-These results suggest that increasing the input image resolution from 640 × 640 to 960 × 960 improved detection performance on the VisDrone dataset. The higher resolution may help the model preserve more information about small objects, although it also requires greater computational resources.
-
-Overall, the controlled experiment demonstrates that input image resolution is an important factor affecting YOLO11n detection performance, particularly for aerial images containing small and densely distributed objects.
-
-<h2 align="center">8. Overall Conclusion</h2>
-
-This project investigated the performance of YOLO11n for object detection on the VisDrone2019-DET dataset, with a focus on detecting small objects in aerial images.
-
-A baseline YOLO11n model was trained using an input resolution of 640 × 640 for 50 epochs. The training and validation loss curves showed a gradual decrease and stabilization, indicating that the model was learning and approaching convergence without clear evidence of severe overfitting.
-
-A controlled experiment was then conducted by increasing the input resolution from 640 × 640 to 960 × 960 while keeping the other experimental settings consistent.
-
-The experimental model achieved a Precision of 0.5187, Recall of 0.4025, and mAP50-95 of 0.2406, compared with the baseline values of 0.4420, 0.3222, and 0.1733, respectively. The relative improvement in mAP50-95 was approximately 38.8%.
-
-The loss comparison further demonstrated that the higher-resolution model achieved lower training and validation losses by the end of training. These results suggest that increasing input resolution can improve feature extraction and detection performance, particularly for aerial images containing small objects.
-
-However, the overall detection accuracy remains limited, and higher input resolutions may require additional computational resources. Future improvements could include experimenting with larger YOLO models, data augmentation, learning rate scheduling, and additional training configurations.
-
-Overall, this project demonstrated the importance of controlled experimentation, loss curve analysis, and iterative model improvement in deep learning. The results showed that input image resolution is an important factor affecting YOLO11n detection performance on the VisDrone2019-DET dataset.
+To be completed based on the quantitative experimental results.
